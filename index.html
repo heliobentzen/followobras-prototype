@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f5">
+  <meta name="description" content="Protótipo demonstrativo do FollowObras para acompanhamento de serviços em campo.">
+  <title>FollowObras — Visão geral</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172923;
+      --muted: #74817b;
+      --line: #e8ede9;
+      --paper: #fff;
+      --canvas: #f5f7f5;
+      --green: #1d7655;
+      --green-dark: #15583f;
+      --green-pale: #e9f4ed;
+      --orange: #e79a45;
+      --red: #d76658;
+      --blue: #567eb8;
+      --shadow: 0 8px 26px rgba(27, 49, 39, .045);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, select, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      background: #173c30;
+      color: #d8e6df;
+      display: flex;
+      flex: 0 0 238px;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 27px 16px 18px;
+    }
+    .brand { align-items: center; display: flex; gap: 11px; padding: 0 10px 31px; }
+    .brand-mark {
+      align-items: center;
+      background: #d9efdf;
+      border-radius: 11px;
+      color: #1e6448;
+      display: flex;
+      font-size: 19px;
+      font-weight: 850;
+      height: 36px;
+      justify-content: center;
+      letter-spacing: -2px;
+      width: 36px;
+    }
+    .brand-name { color: #fff; font-size: 16px; font-weight: 750; letter-spacing: -.4px; }
+    .brand-caption { color: #a4b9ae; font-size: 10px; margin-top: 1px; }
+    .nav-label { color: #92aa9d; font-size: 10px; font-weight: 750; letter-spacing: 1.1px; margin: 7px 10px 10px; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; }
+    .nav-item {
+      align-items: center;
+      background: transparent;
+      border: 0;
+      border-radius: 9px;
+      color: #bfd0c7;
+      display: flex;
+      gap: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.07); color: white; }
+    .nav-item.active { background: #2a5947; color: #fff; font-weight: 650; }
+    .nav-icon { color: #9eb9aa; font-size: 17px; text-align: center; width: 19px; }
+    .nav-item.active .nav-icon { color: #d8f1df; }
+    .sidebar-spacer { flex: 1; }
+    .help-card { border: 1px solid rgba(220,242,230,.16); border-radius: 12px; margin: 12px 3px 17px; padding: 13px; }
+    .help-card strong { color: #f0f7f2; display: block; font-size: 12px; margin-bottom: 4px; }
+    .help-card p { color: #a8c0b3; font-size: 11px; margin: 0 0 10px; }
+    .help-card button { background: transparent; border: 0; color: #c8efd5; font-size: 11px; font-weight: 700; padding: 0; }
+    .profile { align-items: center; border-top: 1px solid rgba(220,242,230,.14); display: flex; gap: 10px; padding: 17px 7px 0; }
+    .avatar { align-items: center; background: #d3e9d8; border-radius: 50%; color: #235d43; display: flex; font-size: 11px; font-weight: 800; height: 33px; justify-content: center; width: 33px; }
+    .profile-name { color: #f3f8f4; font-size: 12px; font-weight: 650; }
+    .profile-role { color: #9fb6aa; font-size: 10px; }
+    main { flex: 1; min-width: 0; padding: 0 36px 36px; }
+    .topbar { align-items: center; border-bottom: 1px solid var(--line); display: flex; height: 75px; justify-content: space-between; margin-bottom: 27px; }
+    .crumb { color: #8a9690; font-size: 12px; }
+    .crumb b { color: #3a5146; font-weight: 650; }
+    .top-actions { align-items: center; display: flex; gap: 11px; }
+    .demo-badge { background: #fff5e7; border: 1px solid #f3e5ce; border-radius: 20px; color: #986a2e; font-size: 10px; font-weight: 750; padding: 6px 9px; }
+    .role-select, .select {
+      appearance: none;
+      background: var(--paper);
+      border: 1px solid #e4e9e5;
+      border-radius: 8px;
+      color: #34443c;
+      min-height: 36px;
+      padding: 0 32px 0 11px;
+    }
+    .role-select { font-size: 11px; min-height: 34px; }
+    .page-heading { align-items: flex-start; display: flex; justify-content: space-between; margin-bottom: 22px; }
+    h1 { font-size: 25px; letter-spacing: -.8px; line-height: 1.2; margin: 0 0 6px; }
+    .subtitle { color: var(--muted); font-size: 12px; margin: 0; }
+    .heading-actions { display: flex; gap: 9px; }
+    .btn { align-items: center; background: #fff; border: 1px solid #e1e8e3; border-radius: 8px; color: #405249; display: inline-flex; font-size: 11px; font-weight: 650; gap: 7px; justify-content: center; min-height: 37px; padding: 0 12px; }
+    .btn:hover { border-color: #b6c8bc; }
+    .btn-primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+    .btn-icon { font-size: 16px; line-height: 1; }
+    .filters { align-items: center; display: flex; gap: 9px; margin-bottom: 17px; }
+    .filter-label { color: #79867f; font-size: 11px; margin-right: 1px; }
+    .filter-note { color: #89968f; font-size: 10px; margin-left: auto; }
+    .stats { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 15px; }
+    .stat-card, .panel { background: var(--paper); border: 1px solid #e9eeea; border-radius: 12px; box-shadow: var(--shadow); }
+    .stat-card { min-height: 113px; padding: 16px 17px; position: relative; }
+    .stat-top { align-items: center; color: #78867e; display: flex; font-size: 11px; justify-content: space-between; }
+    .stat-icon { align-items: center; background: #eef5ef; border-radius: 8px; color: var(--green); display: flex; font-size: 15px; height: 30px; justify-content: center; width: 30px; }
+    .stat-value { font-size: 24px; font-weight: 730; letter-spacing: -.6px; margin-top: 8px; }
+    .stat-foot { color: #87938d; font-size: 10px; margin-top: 1px; }
+    .stat-foot .good { color: var(--green); font-weight: 650; }
+    .layout { display: grid; gap: 15px; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .9fr); }
+    .panel { padding: 17px 18px; }
+    .panel-head { align-items: flex-start; display: flex; justify-content: space-between; margin-bottom: 15px; }
+    .panel-title { font-size: 13px; font-weight: 720; letter-spacing: -.15px; }
+    .panel-subtitle { color: #89958e; font-size: 10px; margin-top: 3px; }
+    .text-link { background: transparent; border: 0; color: var(--green); font-size: 10px; font-weight: 700; padding: 3px 0; }
+    .service-list { display: grid; gap: 15px; }
+    .service-row { display: grid; gap: 8px; grid-template-columns: minmax(150px, 1fr) 2fr 72px; }
+    .service-name { color: #37473e; font-size: 11px; font-weight: 620; }
+    .service-qty { color: #8a968e; font-size: 10px; margin-top: 2px; }
+    .progress-track { align-self: center; background: #edf1ed; border-radius: 6px; height: 7px; overflow: hidden; }
+    .progress-fill { background: #4a9b70; border-radius: inherit; height: 100%; }
+    .service-percent { align-self: center; color: #526158; font-size: 11px; font-weight: 680; text-align: right; }
+    .divider { border-top: 1px solid #edf0ed; margin: 17px 0 14px; }
+    .legend { color: #849087; display: flex; flex-wrap: wrap; font-size: 9px; gap: 13px; }
+    .legend span { align-items: center; display: inline-flex; gap: 5px; }
+    .dot { border-radius: 3px; display: inline-block; height: 8px; width: 8px; }
+    .dot-done { background: #4a9b70; }
+    .dot-progress { background: #e8a64d; }
+    .dot-blocked { background: #d56e60; }
+    .dot-pending { background: #dfe5e0; }
+    .shaft-grid { display: grid; gap: 7px; grid-template-columns: repeat(5, minmax(36px, 1fr)); margin: 5px 0 13px; }
+    .shaft {
+      align-items: center;
+      background: #eff6f0;
+      border: 1px solid #dfebe1;
+      border-radius: 8px;
+      color: #38644a;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      justify-content: center;
+      min-height: 47px;
+      padding: 5px 2px;
+      transition: transform .12s, box-shadow .12s;
+    }
+    .shaft:hover { box-shadow: 0 3px 10px #1c604020; transform: translateY(-1px); }
+    .shaft strong { font-size: 11px; line-height: 1; }
+    .shaft small { color: #71847a; font-size: 8px; }
+    .shaft.progress { background: #fff6e8; border-color: #f2e4c9; color: #986b2e; }
+    .shaft.blocked { background: #fff0ed; border-color: #f1d8d2; color: #a94e44; }
+    .shaft.pending { background: #f2f4f2; border-color: #e5e9e5; color: #77827a; }
+    .floor-caption { color: #8b9690; font-size: 9px; margin: 0 0 6px; }
+    .typology-key { color: #7d8981; display: flex; flex-wrap: wrap; font-size: 9px; gap: 12px; }
+    .typology-key span { align-items: center; display: inline-flex; gap: 5px; }
+    .type-mark { border-radius: 50%; height: 7px; width: 7px; }
+    .type-blue { background: #6587c7; }
+    .type-red { background: #d96f64; }
+    .type-green { background: #55a47a; }
+    .lower-grid { display: grid; gap: 15px; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .9fr); margin-top: 15px; }
+    .updates { display: grid; }
+    .update { align-items: flex-start; border-bottom: 1px solid #eef1ee; display: grid; gap: 10px; grid-template-columns: 31px 1fr auto; padding: 11px 0; }
+    .update:last-child { border-bottom: 0; padding-bottom: 0; }
+    .update-avatar { align-items: center; background: #edf4ef; border-radius: 50%; color: #3b7754; display: flex; font-size: 9px; font-weight: 750; height: 29px; justify-content: center; width: 29px; }
+    .update-text { color: #506056; font-size: 10px; }
+    .update-text b { color: #293d32; font-weight: 700; }
+    .update-meta { color: #929d96; font-size: 9px; margin-top: 3px; }
+    .status-pill { border-radius: 20px; font-size: 9px; font-weight: 700; padding: 4px 7px; white-space: nowrap; }
+    .status-done { background: #e8f4eb; color: #397650; }
+    .status-progress { background: #fff4e3; color: #a2732d; }
+    .status-blocked { background: #fff0ed; color: #a94e44; }
+    .finance-card { background: #f5faf6; border: 1px solid #e4efe6; border-radius: 9px; margin-top: 13px; padding: 13px; }
+    .finance-label { color: #74847a; font-size: 10px; }
+    .finance-value { color: #205e43; font-size: 21px; font-weight: 740; letter-spacing: -.5px; margin: 4px 0; }
+    .finance-sub { color: #819087; font-size: 9px; }
+    .finance-bars { display: flex; gap: 3px; height: 6px; margin-top: 12px; }
+    .finance-bars i { background: #65a77c; border-radius: 3px; flex: 1; }
+    .finance-bars i:last-child { background: #e3ebe4; }
+    .disclaimer { color: #919b95; font-size: 9px; margin-top: 12px; text-align: center; }
+    .supervisor-note { background: #f1f7f2; border: 1px solid #e1eee3; border-radius: 9px; color: #5a6c60; font-size: 10px; line-height: 1.55; margin-top: 13px; padding: 12px; }
+    .supervisor-note b { color: #2d6546; }
+    .toast { background: #1d4536; border-radius: 9px; bottom: 20px; box-shadow: 0 10px 30px #132f2355; color: #fff; font-size: 12px; opacity: 0; padding: 12px 16px; pointer-events: none; position: fixed; right: 22px; transform: translateY(8px); transition: .2s; z-index: 20; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .modal-backdrop { align-items: center; background: rgba(14,32,24,.42); display: none; inset: 0; justify-content: center; padding: 18px; position: fixed; z-index: 10; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; box-shadow: 0 20px 70px #112c1e55; max-width: 470px; padding: 22px; width: 100%; }
+    .modal-head { align-items: flex-start; display: flex; justify-content: space-between; margin-bottom: 17px; }
+    .modal h2 { font-size: 17px; letter-spacing: -.3px; margin: 0 0 4px; }
+    .modal-copy { color: #849087; font-size: 10px; margin: 0; }
+    .close-btn { background: transparent; border: 0; color: #7d8981; font-size: 22px; line-height: 1; }
+    .field { margin: 12px 0; }
+    .field label { color: #536158; display: block; font-size: 10px; font-weight: 650; margin-bottom: 5px; }
+    .field select, .field textarea, .field input { border: 1px solid #e2e8e3; border-radius: 8px; color: #37483e; outline: 0; padding: 9px 10px; width: 100%; }
+    .field textarea { min-height: 75px; resize: vertical; }
+    .field select:focus, .field textarea:focus { border-color: #77aa89; box-shadow: 0 0 0 3px #69a87d20; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+    .hidden { display: none !important; }
+    @media (max-width: 1050px) {
+      main { padding-left: 22px; padding-right: 22px; }
+      .sidebar { flex-basis: 210px; }
+      .layout, .lower-grid { grid-template-columns: minmax(0, 1.25fr) minmax(260px, .9fr); }
+      .service-row { grid-template-columns: minmax(125px, 1fr) 1.5fr 46px; }
+    }
+    @media (max-width: 800px) {
+      .sidebar { flex-basis: 68px; padding: 19px 9px; }
+      .brand { justify-content: center; padding: 0 0 25px; }
+      .brand-copy, .nav-label, .nav-text, .sidebar-spacer, .help-card, .profile-copy { display: none; }
+      .nav-item { justify-content: center; padding: 12px 5px; }
+      .nav-icon { font-size: 19px; }
+      .profile { justify-content: center; padding: 15px 0 0; }
+      main { padding: 0 17px 24px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .layout, .lower-grid { grid-template-columns: 1fr; }
+      .topbar { height: 63px; margin-bottom: 20px; }
+      .filter-note { display: none; }
+    }
+    @media (max-width: 520px) {
+      .sidebar { display: none; }
+      main { padding: 0 13px 20px; }
+      .topbar { margin-bottom: 17px; }
+      .demo-badge { display: none; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+      h1 { font-size: 22px; }
+      .heading-actions { width: 100%; }
+      .heading-actions .btn { flex: 1; }
+      .filters { flex-wrap: wrap; }
+      .filters .select { flex: 1; min-width: 120px; }
+      .stats { gap: 9px; }
+      .stat-card { min-height: 103px; padding: 12px; }
+      .stat-value { font-size: 21px; }
+      .panel { padding: 15px 13px; }
+      .service-row { gap: 6px; grid-template-columns: minmax(120px, 1fr) 1fr 40px; }
+      .shaft-grid { gap: 6px; }
+      .shaft { min-height: 43px; }
+      .update { grid-template-columns: 29px 1fr; }
+      .update .status-pill { grid-column: 2; justify-self: start; margin-top: -5px; }
+      .role-select { max-width: 137px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .sidebar, .topbar, .heading-actions, .filters, .toast, .modal-backdrop { display: none !important; }
+      main { padding: 0; }
+      .stat-card, .panel { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="brand-mark">f.</div>
+        <div class="brand-copy">
+          <div class="brand-name">followobras</div>
+          <div class="brand-caption">GESTÃO DE OBRA</div>
+        </div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="Visão geral"><span class="nav-icon">◫</span><span class="nav-text">Visão geral</span></button>
+        <button class="nav-item" data-view="Acompanhamento"><span class="nav-icon">▦</span><span class="nav-text">Acompanhamento</span></button>
+        <button class="nav-item" data-view="Relatórios"><span class="nav-icon">▤</span><span class="nav-text">Relatórios</span></button>
+        <button class="nav-item manager-only" data-view="Financeiro"><span class="nav-icon">◉</span><span class="nav-text">Financeiro</span></button>
+      </nav>
+      <div class="nav-label" style="margin-top:27px">Gerenciar</div>
+      <nav class="nav">
+        <button class="nav-item manager-only" data-view="Equipe"><span class="nav-icon">♧</span><span class="nav-text">Equipe</span></button>
+        <button class="nav-item manager-only" data-view="Configurações"><span class="nav-icon">⚙</span><span class="nav-text">Configurações</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="help-card">
+        <strong>Precisa de ajuda?</strong>
+        <p>Veja como registrar o avanço da obra.</p>
+        <button id="helpButton">Abrir guia rápido →</button>
+      </div>
+      <div class="profile">
+        <div class="avatar" id="avatar">MC</div>
+        <div class="profile-copy">
+          <div class="profile-name" id="profileName">Mariana Costa</div>
+          <div class="profile-role" id="profileRole">Gerente de obra</div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="crumb">Obras <span style="padding:0 7px;color:#b1bbb5">/</span> <b>Residencial Bosque Alto</b></div>
+        <div class="top-actions">
+          <span class="demo-badge">● AMBIENTE DEMONSTRAÇÃO</span>
+          <select class="role-select" id="roleSelect" aria-label="Alternar perfil">
+            <option value="gerente">Perfil: Gerente</option>
+            <option value="supervisao">Perfil: Supervisão</option>
+          </select>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <h1>Visão geral</h1>
+          <p class="subtitle">Acompanhe o andamento da obra em tempo real.</p>
+        </div>
+        <div class="heading-actions">
+          <button class="btn" id="exportButton"><span class="btn-icon">↧</span> Exportar relatório</button>
+          <button class="btn btn-primary" id="newRecordButton"><span class="btn-icon">＋</span> Novo registro</button>
+        </div>
+      </section>
+
+      <section class="filters" aria-label="Filtros do painel">
+        <span class="filter-label">Exibindo:</span>
+        <select class="select" id="periodFilter" aria-label="Período">
+          <option value="month">Este mês</option>
+          <option value="week">Esta semana</option>
+          <option value="all">Todo o período</option>
+        </select>
+        <select class="select" id="floorFilter" aria-label="Pavimento">
+          <option value="12">12º Pavimento</option>
+          <option value="11">11º Pavimento</option>
+          <option value="10">10º Pavimento</option>
+          <option value="9">9º Pavimento</option>
+        </select>
+        <span class="filter-note">Última atualização há 8 min</span>
+      </section>
+
+      <section class="stats" aria-label="Resumo da obra">
+        <article class="stat-card">
+          <div class="stat-top"><span>Avanço geral</span><span class="stat-icon">↗</span></div>
+          <div class="stat-value" id="overallProgress">39,1%</div>
+          <div class="stat-foot"><span class="good">↑ 4,2%</span> em relação ao mês passado</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Serviços concluídos</span><span class="stat-icon">✓</span></div>
+          <div class="stat-value" id="completedCount">1.120</div>
+          <div class="stat-foot">de <span id="plannedCount">2.866</span> unidades previstas</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Em andamento</span><span class="stat-icon" style="background:#fff5e6;color:#bc8132">◷</span></div>
+          <div class="stat-value" id="inProgressCount">186</div>
+          <div class="stat-foot">unidades em execução</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Impedimentos</span><span class="stat-icon" style="background:#fff0ed;color:#c46155">!</span></div>
+          <div class="stat-value" id="blockedCount">12</div>
+          <div class="stat-foot">precisam de atenção</div>
+        </article>
+      </section>
+
+      <section class="layout">
+        <article class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title">Avanço por serviço</div><div class="panel-subtitle">Progresso físico acumulado da obra</div></div>
+            <button class="text-link" data-nav="Relatórios">Ver detalhes →</button>
+          </div>
+          <div class="service-list" id="serviceList"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title">Mapa de execução</div><div class="panel-subtitle">12º Pavimento · 25 shafts</div></div>
+            <button class="text-link" id="viewFloor">Ver pavimento →</button>
+          </div>
+          <p class="floor-caption">Selecione um shaft para registrar uma atualização</p>
+          <div class="shaft-grid" id="shaftGrid" aria-label="Mapa de shafts"></div>
+          <div class="divider"></div>
+          <div class="legend">
+            <span><i class="dot dot-done"></i>Concluído</span>
+            <span><i class="dot dot-progress"></i>Em andamento</span>
+            <span><i class="dot dot-blocked"></i>Impedimento</span>
+            <span><i class="dot dot-pending"></i>Pendente</span>
+          </div>
+          <div class="divider"></div>
+          <div class="typology-key">
+            <span><i class="type-mark type-blue"></i>DW-001</span>
+            <span><i class="type-mark type-red"></i>DW-02</span>
+            <span><i class="type-mark type-green"></i>DW-003</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title">Atividade recente</div><div class="panel-subtitle">Últimos registros da equipe</div></div>
+            <button class="text-link" data-nav="Acompanhamento">Ver tudo →</button>
+          </div>
+          <div class="updates" id="updatesList"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title">Resumo da obra</div><div class="panel-subtitle">Residencial Bosque Alto</div></div>
+            <span class="status-pill status-done">Em execução</span>
+          </div>
+          <div class="finance-section manager-only">
+            <div class="finance-card">
+              <div class="finance-label">Valor realizado · demonstração</div>
+              <div class="finance-value">R$ 486.320</div>
+              <div class="finance-sub">de R$ 1.135.000 previstos</div>
+              <div class="finance-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="disclaimer">Valores fictícios para demonstração; não representam medição real.</div>
+          </div>
+          <div class="supervisor-section hidden">
+            <div class="supervisor-note"><b>Seu foco: execução em campo.</b><br>Registre serviços, acompanhe o andamento e sinalize impedimentos. Dados financeiros não estão disponíveis neste perfil.</div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="recordModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form class="modal" id="recordForm">
+      <div class="modal-head">
+        <div><h2 id="modalTitle">Novo registro</h2><p class="modal-copy" id="modalLocation">Residencial Bosque Alto · 12º Pavimento</p></div>
+        <button class="close-btn" type="button" id="closeModal" aria-label="Fechar">×</button>
+      </div>
+      <div class="field">
+        <label for="recordShaft">Shaft</label>
+        <select id="recordShaft"></select>
+      </div>
+      <div class="field">
+        <label for="recordService">Serviço</label>
+        <select id="recordService"></select>
+      </div>
+      <div class="field">
+        <label for="recordStatus">Status</label>
+        <select id="recordStatus">
+          <option value="done">Concluído</option>
+          <option value="progress">Em andamento</option>
+          <option value="blocked">Impedimento</option>
+          <option value="pending">Pendente</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="recordNote">Observação</label>
+        <textarea id="recordNote" placeholder="Descreva o avanço ou o impedimento..."></textarea>
+      </div>
+      <div class="field">
+        <label for="recordPhoto">Foto (seleção demonstrativa)</label>
+        <input id="recordPhoto" type="file" accept="image/*">
+        <div class="panel-subtitle">O protótipo não envia nem armazena fotos. Registros ficam somente neste navegador.</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="cancelModal">Cancelar</button>
+        <button class="btn btn-primary" type="submit">Salvar registro</button>
+      </div>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const services = [
+        { name: "Estrutura de shaft", done: 420, total: 850 },
+        { name: "Reforço interno", done: 110, total: 216 },
+        { name: "Chapeamento", done: 380, total: 900 },
+        { name: "Acabamento", done: 210, total: 900 }
+      ];
+      const serviceNames = services.map(function (item) { return item.name; });
+      const types = ["DW-02", "DW-02", "DW-001", "DW-001", "DW-02", "DW-02", "DW-001", "DW-02", "DW-02", "DW-02", "DW-02", "DW-001", "DW-001", "DW-02", "DW-02", "DW-001", "DW-02", "DW-02", "DW-003", "DW-003", "DW-003", "DW-003", "DW-003", "DW-003", "DW-003"];
+      const defaultStatuses = ["done", "done", "progress", "done", "blocked", "progress", "done", "done", "pending", "done", "progress", "done", "done", "pending", "blocked", "done", "done", "progress", "done", "done", "progress", "pending", "done", "done", "progress"];
+      const statusText = { done: "Concluído", progress: "Em andamento", blocked: "Impedimento", pending: "Pendente" };
+      const statusClass = { done: "status-done", progress: "status-progress", blocked: "status-blocked", pending: "" };
+      const currentFloor = document.getElementById("floorFilter");
+      const saved = readSaved();
+      const records = saved.records || [];
+      let selectedShaft = 3;
+      let toastTimer;
+
+      function readSaved() {
+        try {
+          return JSON.parse(localStorage.getItem("followobras-demo") || "{}");
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem("followobras-demo", JSON.stringify({ records: records }));
+        } catch (_) {
+          showToast("Não foi possível guardar a alteração neste navegador.");
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 2600);
+      }
+
+      function renderServices() {
+        const list = document.getElementById("serviceList");
+        list.innerHTML = services.map(function (item) {
+          const percentage = Math.round(item.done / item.total * 100);
+          return '<div class="service-row"><div><div class="service-name">' + item.name + '</div><div class="service-qty">' + item.done + ' de ' + item.total + ' unidades</div></div><div class="progress-track"><div class="progress-fill" style="width:' + percentage + '%"></div></div><div class="service-percent">' + percentage + '%</div></div>';
+        }).join("");
+      }
+
+      function shaftState(index) {
+        const latest = records.slice().reverse().find(function (record) {
+          return record.floor === currentFloor.value && record.shaft === index + 1;
+        });
+        return latest ? latest.status : defaultStatuses[index];
+      }
+
+      function renderShafts() {
+        const grid = document.getElementById("shaftGrid");
+        grid.innerHTML = types.map(function (type, index) {
+          const state = shaftState(index);
+          return '<button class="shaft ' + (state === "done" ? "" : state) + '" data-shaft="' + (index + 1) + '" aria-label="Shaft ' + String(index + 1).padStart(2, "0") + ', ' + statusText[state] + '"><strong>' + String(index + 1).padStart(2, "0") + '</strong><small>' + type + '</small></button>';
+        }).join("");
+        grid.querySelectorAll(".shaft").forEach(function (button) {
+          button.addEventListener("click", function () {
+            openRecord(Number(button.dataset.shaft));
+          });
+        });
+        document.querySelector(".layout .panel:nth-child(2) .panel-subtitle").textContent = currentFloor.options[currentFloor.selectedIndex].text + " · 25 shafts";
+        document.getElementById("modalLocation").textContent = "Residencial Bosque Alto · " + currentFloor.options[currentFloor.selectedIndex].text;
+      }
+
+      function renderUpdates() {
+        const initial = [
+          { initials: "RC", person: "Rafael Costa", action: "concluiu", service: "Chapeamento", shaft: "Shaft 08", time: "há 18 min", status: "done" },
+          { initials: "AS", person: "Ana Souza", action: "atualizou", service: "Estrutura de shaft", shaft: "Shaft 12", time: "há 42 min", status: "progress" },
+          { initials: "ML", person: "Marcos Lima", action: "sinalizou", service: "Reforço interno", shaft: "Shaft 05", time: "há 1 h", status: "blocked" }
+        ];
+        const recent = records.slice().reverse().slice(0, 3).map(function (record) {
+          return {
+            initials: record.person.split(" ").map(function (part) { return part[0]; }).slice(0, 2).join("").toUpperCase(),
+            person: record.person,
+            action: record.status === "done" ? "concluiu" : record.status === "blocked" ? "sinalizou" : "atualizou",
+            service: record.service,
+            shaft: "Shaft " + String(record.shaft).padStart(2, "0"),
+            time: "agora",
+            status: record.status
+          };
+        });
+        const list = document.getElementById("updatesList");
+        list.innerHTML = recent.concat(initial).slice(0, 4).map(function (item) {
+          return '<div class="update"><div class="update-avatar">' + escapeHtml(item.initials) + '</div><div class="update-text"><b>' + escapeHtml(item.person) + '</b> ' + escapeHtml(item.action) + ' ' + escapeHtml(item.service) + '<div class="update-meta">' + escapeHtml(item.shaft) + ' · ' + escapeHtml(item.time) + '</div></div><span class="status-pill ' + statusClass[item.status] + '">' + statusText[item.status] + '</span></div>';
+        }).join("");
+      }
+
+      function openRecord(shaft) {
+        selectedShaft = shaft || 1;
+        document.getElementById("recordShaft").innerHTML = types.map(function (type, index) {
+          return '<option value="' + (index + 1) + '"' + (index + 1 === selectedShaft ? " selected" : "") + '>Shaft ' + String(index + 1).padStart(2, "0") + ' · ' + type + '</option>';
+        }).join("");
+        document.getElementById("recordService").innerHTML = serviceNames.map(function (name) {
+          return '<option>' + name + '</option>';
+        }).join("");
+        document.getElementById("recordStatus").value = shaft ? shaftState(shaft - 1) : "done";
+        document.getElementById("recordNote").value = "";
+        document.getElementById("recordPhoto").value = "";
+        document.getElementById("recordModal").classList.add("open");
+      }
+
+      function closeRecord() {
+        document.getElementById("recordModal").classList.remove("open");
+      }
+
+      document.getElementById("recordForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        const file = document.getElementById("recordPhoto").files[0];
+        records.push({
+          shaft: Number(document.getElementById("recordShaft").value),
+          floor: currentFloor.value,
+          service: document.getElementById("recordService").value,
+          status: document.getElementById("recordStatus").value,
+          note: document.getElementById("recordNote").value.trim(),
+          photoName: file ? file.name : "",
+          person: document.getElementById("roleSelect").value === "gerente" ? "Mariana Costa" : "Rafael Costa",
+          createdAt: new Date().toISOString()
+        });
+        persist();
+        renderShafts();
+        renderUpdates();
+        closeRecord();
+        showToast("Registro salvo neste navegador. Protótipo demonstrativo.");
+      });
+
+      document.getElementById("newRecordButton").addEventListener("click", function () { openRecord(1); });
+      document.getElementById("closeModal").addEventListener("click", closeRecord);
+      document.getElementById("cancelModal").addEventListener("click", closeRecord);
+      document.getElementById("recordModal").addEventListener("click", function (event) {
+        if (event.target === this) closeRecord();
+      });
+      currentFloor.addEventListener("change", renderShafts);
+      document.getElementById("exportButton").addEventListener("click", function () {
+        window.print();
+        showToast("Use a opção 'Salvar como PDF' na janela de impressão.");
+      });
+      document.getElementById("viewFloor").addEventListener("click", function () {
+        showToast("Mapa do pavimento " + currentFloor.options[currentFloor.selectedIndex].text + ".");
+      });
+      document.getElementById("helpButton").addEventListener("click", function () {
+        showToast("Escolha um shaft no mapa e salve status, observação e foto.");
+      });
+      document.querySelectorAll("[data-view], [data-nav]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const label = button.dataset.view || button.dataset.nav;
+          if (label === "Acompanhamento") {
+            document.getElementById("shaftGrid").scrollIntoView({ behavior: "smooth", block: "center" });
+            showToast("Selecione um shaft no mapa para registrar o avanço.");
+          } else if (label !== "Visão geral") {
+            showToast(label + ": disponível na próxima etapa do protótipo.");
+          }
+        });
+      });
+      document.getElementById("roleSelect").addEventListener("change", function (event) {
+        const isManager = event.target.value === "gerente";
+        document.querySelectorAll(".manager-only").forEach(function (item) { item.classList.toggle("hidden", !isManager); });
+        document.querySelectorAll(".finance-section").forEach(function (item) { item.classList.toggle("hidden", !isManager); });
+        document.querySelectorAll(".supervisor-section").forEach(function (item) { item.classList.toggle("hidden", isManager); });
+        document.getElementById("profileName").textContent = isManager ? "Mariana Costa" : "Rafael Costa";
+        document.getElementById("profileRole").textContent = isManager ? "Gerente de obra" : "Supervisor de campo";
+        document.getElementById("avatar").textContent = isManager ? "MC" : "RC";
+      });
+      document.getElementById("periodFilter").addEventListener("change", function (event) {
+        const label = event.target.options[event.target.selectedIndex].text;
+        showToast("Período selecionado: " + label + ". Dados de demonstração.");
+      });
+
+      renderServices();
+      renderShafts();
+      renderUpdates();
+    }());
+  </script>
+</body>
+</html>
